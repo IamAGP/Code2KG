@@ -8,10 +8,13 @@ Code2KG is a platform that converts Git repositories into Neo4j knowledge graphs
 
 ### Key Features (MVP)
 
-- **Repository Analysis**: Clone and analyze Git repositories from URL
-- **Knowledge Graph Generation**: Extract code relationships (imports, calls, inheritance)
-- **Visual Exploration**: Interactive graph visualization
-- **Repository Management**: Dropdown selector for multiple repositories
+- **MCP-Native Architecture**: Built on Model Context Protocol for seamless tool integration
+- **DeepAgents Powered**: Uses LangChain DeepAgents with AWS Bedrock (Claude Sonnet 4.5)
+- **Hybrid Parsing**: Tree-sitter for structure + LLM agents for semantic understanding
+- **Cloud Storage**: S3-based repository archiving (zero local disk pollution)
+- **Knowledge Graph**: Neo4j graph database accessed via MCP tools
+- **Natural Language Queries**: Ask questions about code in plain English
+- **Repository Management**: Dropdown selector with real-time status tracking
 - **RESTful API**: FastAPI backend with OpenAPI documentation
 
 ## Architecture
@@ -36,24 +39,68 @@ Code2KG/
 
 ### Backend
 - **Framework**: FastAPI (Python 3.10+)
-- **Database**: Neo4j (Graph Database)
-- **Code Parsing**: Tree-sitter, GitPython
+- **AI/Agents**: LangChain DeepAgents + LangGraph
+- **LLM**: AWS Bedrock (Claude Sonnet 4.5)
+- **MCP Tools**: Neo4j MCP, S3 MCP (via langchain-mcp-adapters)
+- **Database**: Neo4j (Graph Database via MCP)
+- **Storage**: AWS S3 (Repository archival)
+- **Code Parsing**: Tree-sitter (AST) + GitPython
 - **API Docs**: OpenAPI/Swagger
 
 ### Frontend
-- **Framework**: Next.js 14 (React)
+- **Framework**: Next.js 14 (React, App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
-- **Visualization**: React Force Graph + D3.js
+- **HTTP Client**: Axios
+- **Visualization**: React Force Graph + D3.js (coming soon)
+
+## MCP-Native Workflow
+
+```
+User adds Git URL → Backend processes
+    ↓
+1. Clone repository to temp
+2. Parse with Tree-sitter (functions, classes, imports)
+3. Upload to S3 → s3://Code2KG/repositories/{id}/repo.zip
+4. Delete temp (no disk pollution!)
+5. Trigger DeepAgent
+    ↓
+DeepAgent (Claude Sonnet 4.5 on Bedrock)
+    ├── Read files from S3 via MCP tools
+    ├── Analyze code semantically
+    ├── Build knowledge graph via Neo4j MCP
+    └── Store relationships
+    ↓
+When user queries:
+    ├── Agent understands natural language
+    ├── Generates Cypher via Neo4j MCP
+    ├── Executes query
+    └── Returns insights
+```
+
+**Key Benefits**:
+- ✅ No custom Neo4j code - agents handle everything via MCP
+- ✅ No local disk usage - everything archived to S3
+- ✅ Agent-driven - LLM does the heavy lifting for semantic analysis
+- ✅ Extensible - easy to add new MCP tools and capabilities
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.10+
-- Node.js 18+
-- Neo4j 5.x (or use Neo4j AuraDB free tier)
-- Git
+- **Python**: 3.10+
+- **Node.js**: 18+
+- **Neo4j**: 5.x (local/Docker) or Neo4j Aura (free tier)
+- **AWS Account**: With S3 and Bedrock access
+- **AWS CLI**: Configured with credentials
+- **Git**: Latest version
+
+**AWS Setup Required**:
+1. Create S3 bucket: `Code2KG` (or customize name)
+2. Enable Bedrock model access for Claude Sonnet 4.5
+3. Configure AWS credentials: `aws configure`
+
+See [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) for detailed instructions.
 
 ### Backend Setup
 

@@ -13,3 +13,18 @@ networkx==3.2.1
 python-multipart==0.0.6
 aiofiles==23.2.1
 httpx==0.25.2
+
+# AWS Services
+boto3==1.35.0
+botocore==1.35.0
+
+# LangChain & DeepAgents
+langchain==0.3.0
+langchain-aws==0.2.0
+langchain-community==0.3.0
+langgraph==0.2.50
+deepagents==0.1.0
+langchain-mcp-adapters==0.1.0
+
+# MCP Servers
+mcp-neo4j-cypher==0.5.1
